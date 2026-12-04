@@ -1,17 +1,41 @@
+import { createTask, loadTasks, saveTasks } from './tasks.js';
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-const defaultWorks = [
-  { id: 1, name: 'Лабораторна №4 — Алгоритми Краскала і Прима', subject: 'Дискретна математика', type: 'Лабораторна', date: '2026-12-02', time: '23:59', status: 'В процесі', priority: 'Високий', score: '', maxScore: '', notes: '' },
-  { id: 2, name: 'Практична №7 — Нормалізація БД', subject: 'Бази даних', type: 'Практична', date: '2026-12-05', time: '18:00', status: 'В процесі', priority: 'Середній', score: '', maxScore: '', notes: '' },
-  { id: 3, name: 'Лабораторна №3 — Багатопоточність', subject: 'Операційні системи', type: 'Лабораторна', date: '2026-11-26', time: '23:59', status: 'В процесі', priority: 'Високий', score: '', maxScore: '', notes: '' },
-  { id: 4, name: 'Практична №5 — Невизначені інтеграли', subject: 'Вища математика', type: 'Практична', date: '2026-12-10', time: '23:59', status: 'В процесі', priority: 'Низький', score: '', maxScore: '', notes: '' },
-  { id: 5, name: 'Лабораторна №2 — Робота з Git', subject: 'Основи програмування', type: 'Лабораторна', date: '2026-12-01', time: '23:59', status: 'Виконано', priority: 'Середній', score: '', maxScore: '', notes: '' },
-  { id: 6, name: 'Практична №4 — Обхід графів', subject: 'Дискретна математика', type: 'Практична', date: '2026-12-08', time: '18:00', status: 'Виконано', priority: 'Низький', score: '', maxScore: '', notes: '' }
-];
+function createDefaultWorks() {
+  return [
+    { ...createTask('Лабораторна №4 — Алгоритми Краскала і Прима', 'Дискретна математика', '2026-12-06', 'Лабораторна', false), time: '23:59', priority: 'Високий', score: '', maxScore: '', notes: '' },
+    { ...createTask('Практична №7 — Нормалізація БД', 'Бази даних', '2026-12-09', 'Практична', false), time: '18:00', priority: 'Середній', score: '', maxScore: '', notes: '' },
+    { ...createTask('Лабораторна №3 — Багатопоточність', 'Операційні системи', '2026-12-03', 'Лабораторна', false), time: '23:59', priority: 'Високий', score: '', maxScore: '', notes: '' },
+    { ...createTask('Практична №5 — Невизначені інтеграли', 'Вища математика', '2026-12-05', 'Практична', false), time: '23:59', priority: 'Низький', score: '', maxScore: '', notes: '' },
+    { ...createTask('Лабораторна №2 — Робота з Git', 'Основи програмування', '2026-12-01', 'Лабораторна', true), time: '23:59', priority: 'Середній', score: '', maxScore: '', notes: '' },
+    { ...createTask('Практична №4 — Обхід графів', 'Дискретна математика', '2026-12-08', 'Практична', true), time: '18:00', priority: 'Низький', score: '', maxScore: '', notes: '' }
+  ];
+}
 
-let works = JSON.parse(localStorage.getItem('workTrackerWorksV3')) || defaultWorks;
-let currentFilter = 'all';
+function initWorks() {
+  const stored = loadTasks();
+  if (stored.length > 0) {
+    return stored.map(task => ({
+      ...task,
+      title: task.title || task.name || '',
+      deadline: task.deadline || task.date || toIsoDate(new Date()),
+      completed: typeof task.completed === 'boolean' ? task.completed : task.status === 'Виконано',
+      time: task.time || '23:59',
+      priority: task.priority || 'Середній',
+      score: task.score || '',
+      maxScore: task.maxScore || '',
+      notes: task.notes || ''
+    }));
+  }
+  const defaults = createDefaultWorks();
+  saveTasks(defaults);
+  return defaults;
+}
+
+let works = initWorks();
+let currentFilter = 'active';
 let selectedType = 'Лабораторна';
 let selectedPriority = 'Середній';
 let selectedStatus = 'В процесі';
@@ -25,10 +49,6 @@ function toIsoDate(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-function saveWorks() {
-  localStorage.setItem('workTrackerWorksV3', JSON.stringify(works));
-}
-
 function pluralDays(days) {
   const mod10 = days % 10;
   const mod100 = days % 100;
@@ -38,13 +58,13 @@ function pluralDays(days) {
 }
 
 function getWorkDeadlineInfo(work) {
-  if (work.status === 'Виконано') {
-    return { isOverdue: false, className: 'status-done', label: 'Виконано' };
+  if (work.completed) {
+    return { isOverdue: false, className: 'status-done', label: 'Здано' };
   }
 
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const [y, m, d] = work.date.split('-').map(Number);
+  const [y, m, d] = work.deadline.split('-').map(Number);
   const target = new Date(y, m - 1, d);
   const diffDays = Math.round((target - todayStart) / 86400000);
 
@@ -87,9 +107,9 @@ function updateSubtitle() {
 
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const upcomingDiffs = works
-    .filter(w => w.status !== 'Виконано' && w.date)
+    .filter(w => !w.completed && w.deadline)
     .map(w => {
-      const [y, m, d] = w.date.split('-').map(Number);
+      const [y, m, d] = w.deadline.split('-').map(Number);
       const target = new Date(y, m - 1, d);
       return Math.round((target - todayStart) / 86400000);
     })
@@ -114,36 +134,41 @@ function render() {
 
   const search = $('#search').value.trim().toLowerCase();
   let filtered = works.filter(work => {
-    const matchesSearch = !search || `${work.name} ${work.subject}`.toLowerCase().includes(search);
+    const matchesSearch = !search || `${work.title} ${work.subject}`.toLowerCase().includes(search);
     const matchesFilter = currentFilter === 'all' ||
-      (currentFilter === 'done' ? work.status === 'Виконано' :
-      currentFilter === 'active' ? work.status !== 'Виконано' :
+      (currentFilter === 'done' ? work.completed :
+      currentFilter === 'active' ? !work.completed :
       currentFilter === 'overdue' ? getWorkDeadlineInfo(work).isOverdue :
-      currentFilter === 'today' ? work.date === todayIso :
-      currentFilter === 'week' ? work.date >= todayIso && work.date <= weekEndIso :
-      work.type === currentFilter);
+      currentFilter === 'today' ? !work.completed && work.deadline === todayIso :
+      currentFilter === 'week' ? !work.completed && work.deadline >= todayIso && work.deadline <= weekEndIso :
+      !work.completed && work.type === currentFilter);
     return matchesSearch && matchesFilter;
   });
 
   const sort = $('#sort').value;
   filtered.sort((a, b) => {
-    if (sort === 'date') return `${a.date} ${a.time || ''}`.localeCompare(`${b.date} ${b.time || ''}`);
-    if (sort === 'date-desc') return `${b.date} ${b.time || ''}`.localeCompare(`${a.date} ${a.time || ''}`);
-    if (sort === 'name') return a.name.localeCompare(b.name, 'uk', { numeric: true });
+    if (sort === 'date') return `${a.deadline} ${a.time || ''}`.localeCompare(`${b.deadline} ${b.time || ''}`);
+    if (sort === 'date-desc') return `${b.deadline} ${b.time || ''}`.localeCompare(`${a.deadline} ${a.time || ''}`);
+    if (sort === 'name') return a.title.localeCompare(b.title, 'uk', { numeric: true });
     if (sort === 'priority') return ['Високий', 'Середній', 'Низький'].indexOf(a.priority) - ['Високий', 'Середній', 'Низький'].indexOf(b.priority);
-    return a.id - b.id;
+    return String(a.id).localeCompare(String(b.id));
   });
 
   $('#work-list').innerHTML = filtered.map(work => {
     const info = getWorkDeadlineInfo(work);
+    const isDone = work.completed;
     return `
-    <tr class="${work.status === 'Виконано' ? 'completed' : ''}" data-id="${work.id}">
-      <td><input class="work-check" type="checkbox" aria-label="Позначити виконаною" ${work.status === 'Виконано' ? 'checked' : ''}></td>
-      <td><div class="work-title">${escapeHtml(work.name)}</div><div class="work-subtitle">${escapeHtml(work.subject)} · ${escapeHtml(work.type)}</div></td>
-      <td><div>${dateText(work.date)}</div></td>
+    <tr class="${isDone ? 'completed' : ''}" data-id="${escapeHtml(work.id)}">
+      <td>
+        <button class="submit-work-btn ${isDone ? 'is-done' : ''}" type="button" data-action="toggle-done">
+          ${isDone ? '✓ Здано' : 'Здано'}
+        </button>
+      </td>
+      <td><div class="work-title">${escapeHtml(work.title)}</div><div class="work-subtitle">${escapeHtml(work.subject)} · ${escapeHtml(work.type)}</div></td>
+      <td><div>${dateText(work.deadline)}</div></td>
       <td><span class="status-pill ${info.className}">${info.label}</span></td>
-      <td class="priority">${work.priority}</td>
-      <td>${work.score ? `<button class="grade-btn">${work.score}/${work.maxScore}</button>` : '<span>—</span>'}</td>
+      <td class="priority">${escapeHtml(work.priority)}</td>
+      <td>${work.score ? `<button class="grade-btn">${escapeHtml(work.score)}/${escapeHtml(work.maxScore)}</button>` : '<span>—</span>'}</td>
       <td><button class="edit-btn" aria-label="Редагувати роботу">✎</button></td>
     </tr>`;
   }).join('');
@@ -154,7 +179,7 @@ function render() {
 }
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>'"]/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[char]));
+  return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
 }
 
 function updateStats() {
@@ -163,17 +188,18 @@ function updateStats() {
   const weekEndIso = toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6));
 
   const total = works.length;
-  const done = works.filter(w => w.status === 'Виконано').length;
+  const done = works.filter(w => w.completed).length;
   const overdue = works.filter(w => getWorkDeadlineInfo(w).isOverdue).length;
-  const progress = works.filter(w => w.status !== 'Виконано' && !getWorkDeadlineInfo(w).isOverdue).length;
-  const todayCount = works.filter(w => w.date === todayIso).length;
-  const weekCount = works.filter(w => w.date >= todayIso && w.date <= weekEndIso).length;
+  const progress = works.filter(w => !w.completed && !getWorkDeadlineInfo(w).isOverdue).length;
+  const activeCount = works.filter(w => !w.completed).length;
+  const todayCount = works.filter(w => !w.completed && w.deadline === todayIso).length;
+  const weekCount = works.filter(w => !w.completed && w.deadline >= todayIso && w.deadline <= weekEndIso).length;
 
   $('#stat-total').textContent = total;
   $('#stat-progress').textContent = progress;
   $('#stat-done').textContent = done;
   $('#stat-overdue').textContent = overdue;
-  $('#nav-all').textContent = total;
+  $('#nav-all').textContent = activeCount;
   $('#nav-today').textContent = todayCount;
   $('#nav-week').textContent = weekCount;
   $('#nav-done').textContent = done;
@@ -187,17 +213,17 @@ function chooseSegment(container, attribute, value) {
 function openModal(work = null) {
   $('#modal-title').textContent = work ? 'Редагувати роботу' : 'Нова робота';
   $('#work-id').value = work?.id || '';
-  $('#work-name').value = work?.name || '';
+  $('#work-name').value = work?.title || '';
   $('#work-subject').value = work?.subject || 'Дискретна математика';
   $('#reminder').value = 'За 2 дні';
-  $('#work-date').value = work?.date || toIsoDate(new Date());
+  $('#work-date').value = work?.deadline || toIsoDate(new Date());
   $('#work-time').value = work?.time || '23:59';
   $('#score').value = work?.score || '';
   $('#max-score').value = work?.maxScore || '';
   $('#notes').value = work?.notes || '';
   selectedType = work?.type || 'Лабораторна';
   selectedPriority = work?.priority || 'Середній';
-  selectedStatus = work?.status === 'Прострочено' ? 'В процесі' : (work?.status || 'В процесі');
+  selectedStatus = work?.completed ? 'Виконано' : 'В процесі';
   chooseSegment('#type-options', 'data-type', selectedType);
   chooseSegment('#priority-options', 'data-priority', selectedPriority);
   chooseSegment('#status-options', 'data-status', selectedStatus);
@@ -213,7 +239,7 @@ function showToast(message) {
   const toast = $('#toast');
   toast.textContent = message;
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2200);
+  setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
 $('#search').addEventListener('input', render);
@@ -252,47 +278,59 @@ $$('[data-status]').forEach(button => button.addEventListener('click', () => {
 
 $('#work-form').addEventListener('submit', event => {
   event.preventDefault();
-  const isoDate = $('#work-date').value;
-  if (!isoDate) return;
 
+  const title = $('#work-name').value;
+  const subject = $('#work-subject').value;
+  const deadline = $('#work-date').value;
+  const completed = selectedStatus === 'Виконано';
   const id = $('#work-id').value;
-  const work = {
-    id: id ? Number(id) : Date.now(),
-    name: $('#work-name').value.trim(),
-    subject: $('#work-subject').value,
-    type: selectedType,
-    date: isoDate,
-    time: $('#work-time').value,
-    status: selectedStatus,
-    priority: selectedPriority,
-    score: $('#score').value,
-    maxScore: $('#max-score').value,
-    notes: $('#notes').value
-  };
-  if (id) works = works.map(item => item.id === Number(id) ? work : item);
-  else works.push(work);
-  saveWorks();
-  closeModal();
-  render();
-  showToast(id ? 'Роботу оновлено' : 'Роботу додано');
-});
 
-$('#work-list').addEventListener('change', event => {
-  if (!event.target.classList.contains('work-check')) return;
-  const row = event.target.closest('tr');
-  const work = works.find(item => item.id === Number(row.dataset.id));
-  work.status = event.target.checked ? 'Виконано' : 'В процесі';
-  saveWorks();
-  render();
-  showToast(event.target.checked ? 'Роботу позначено виконаною' : 'Роботу повернено в процес');
+  try {
+    const validatedTask = createTask(title, subject, deadline, selectedType, completed);
+    const work = {
+      ...validatedTask,
+      id: id || validatedTask.id,
+      time: $('#work-time').value,
+      priority: selectedPriority,
+      score: $('#score').value,
+      maxScore: $('#max-score').value,
+      notes: $('#notes').value
+    };
+
+    if (id) {
+      works = works.map(item => String(item.id) === String(id) ? work : item);
+    } else {
+      works.push(work);
+    }
+
+    saveTasks(works);
+    closeModal();
+    render();
+    showToast(id ? 'Роботу оновлено' : 'Роботу додано');
+  } catch (error) {
+    showToast(error.message || 'Помилка збереження роботи');
+  }
 });
 
 $('#work-list').addEventListener('click', event => {
+  const doneBtn = event.target.closest('[data-action="toggle-done"]');
+  if (doneBtn) {
+    const row = doneBtn.closest('tr');
+    const work = works.find(item => String(item.id) === String(row.dataset.id));
+    if (!work) return;
+    work.completed = !work.completed;
+    saveTasks(works);
+    render();
+    showToast(work.completed ? 'Роботу позначено як здану' : 'Роботу повернуто до незданих');
+    return;
+  }
+
   const editButton = event.target.closest('.edit-btn');
-  if (!editButton) return;
-  const row = editButton.closest('tr');
-  const work = works.find(item => item.id === Number(row.dataset.id));
-  openModal(work);
+  if (editButton) {
+    const row = editButton.closest('tr');
+    const work = works.find(item => String(item.id) === String(row.dataset.id));
+    if (work) openModal(work);
+  }
 });
 
 const profileView = document.createElement('section');
@@ -322,8 +360,8 @@ profileView.innerHTML = `
 <section class="profile-table-card">
   <header class="profile-card-heading"><h3>Здані роботи <span id="profile-graded-count">2</span></h3><p>2 роботи очікують внесення балів</p></header>
   <div class="profile-table-wrap"><table class="profile-table"><thead><tr><th>РОБОТА / ПРЕДМЕТ</th><th>ДАТА</th><th>СТАТУС</th><th>ОТРИМАНО / МАКС.</th><th>ДІЯ</th></tr></thead><tbody>
-    <tr><td><strong>Лабораторна №2 — Робота з Git</strong><small>Основи програмування</small></td><td>1 грудня</td><td><span class="status-pill status-done">Виконано</span></td><td><b>— / —</b><small>Бали не внесено</small></td><td><button class="profile-grade-btn">Внести бали</button></td></tr>
-    <tr><td><strong>Практична №4 — Обхід графів</strong><small>Дискретна математика</small></td><td>8 грудня</td><td><span class="status-pill status-done">Виконано</span></td><td><b>— / —</b><small>Бали не внесено</small></td><td><button class="profile-grade-btn">Внести бали</button></td></tr>
+    <tr><td><strong>Лабораторна №2 — Робота з Git</strong><small>Основи програмування</small></td><td>1 грудня</td><td><span class="status-pill status-done">Здано</span></td><td><b>— / —</b><small>Бали не внесено</small></td><td><button class="profile-grade-btn">Внести бали</button></td></tr>
+    <tr><td><strong>Практична №4 — Обхід графів</strong><small>Дискретна математика</small></td><td>8 грудня</td><td><span class="status-pill status-done">Здано</span></td><td><b>— / —</b><small>Бали не внесено</small></td><td><button class="profile-grade-btn">Внести бали</button></td></tr>
   </tbody></table></div>
   <footer class="profile-card-footer">Внести отримані та максимальні бали. Після збереження оцінку можна редагувати.</footer>
 </section>
@@ -346,8 +384,8 @@ function showProfile(show) {
   $('#add-work').classList.toggle('back-to-works', show);
   if (show) {
     $('h1').textContent = 'Мій профіль';
-    $('#profile-done').textContent = works.filter(w => w.status === 'Виконано').length;
-    $('#profile-progress').textContent = works.filter(w => w.status !== 'Виконано' && !getWorkDeadlineInfo(w).isOverdue).length;
+    $('#profile-done').textContent = works.filter(w => w.completed).length;
+    $('#profile-progress').textContent = works.filter(w => !w.completed && !getWorkDeadlineInfo(w).isOverdue).length;
     $('#profile-total').textContent = works.length;
     $('#profile-overdue').textContent = works.filter(w => getWorkDeadlineInfo(w).isOverdue).length;
   } else {
@@ -364,7 +402,7 @@ $$('.nav-item').forEach(button => button.addEventListener('click', () => {
   showProfile(nav === 'profile');
   if (nav !== 'profile') {
     if (nav === 'all') $('#search').value = '';
-    currentFilter = ['done','today','week','overdue','active'].includes(nav) ? nav : 'all';
+    currentFilter = ['done', 'today', 'week', 'overdue'].includes(nav) ? nav : 'active';
     $$('.filter-chip').forEach(item => item.classList.toggle('selected', item.dataset.filter === currentFilter));
     render();
   }
@@ -375,8 +413,8 @@ $$('.subject').forEach(button => button.addEventListener('click', () => {
   $$('.subject').forEach(item => item.classList.remove('active'));
   button.classList.add('active');
   showProfile(false);
-  currentFilter = 'all';
-  $$('.filter-chip').forEach(item => item.classList.toggle('selected', item.dataset.filter === 'all'));
+  currentFilter = 'active';
+  $$('.filter-chip').forEach(item => item.classList.toggle('selected', item.dataset.filter === 'active'));
   $('#search').value = button.dataset.subject;
   render();
 }));
