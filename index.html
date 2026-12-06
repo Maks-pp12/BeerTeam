@@ -22,7 +22,7 @@
         <button class="nav-item" data-nav="today"><span class="nav-icon" data-icon="today"></span><span>Сьогодні</span><b id="nav-today">0</b></button>
         <button class="nav-item" data-nav="week"><span class="nav-icon" data-icon="week"></span><span>Цього тижня</span><b id="nav-week">3</b></button>
         <button class="nav-item" data-nav="overdue"><span class="nav-icon" data-icon="overdue"></span><span>Прострочені</span><b id="nav-overdue">1</b></button>
-        <button class="nav-item" data-nav="done"><span class="nav-icon" data-icon="done"></span><span>Виконані</span><b id="nav-done">2</b></button>
+        <button class="nav-item" data-nav="done"><span class="nav-icon" data-icon="done"></span><span>Здані</span><b id="nav-done">2</b></button>
       </nav>
       <div class="subjects">
         <div class="side-heading">ПРЕДМЕТИ</div>
@@ -57,11 +57,11 @@
 
       <section class="toolbar">
         <div class="filters" role="group" aria-label="Фільтр за типом">
-          <button class="filter-chip selected" data-filter="all">Усі</button>
+          <button class="filter-chip selected" data-filter="active">Не здані</button>
+          <button class="filter-chip" data-filter="all">Усі</button>
           <button class="filter-chip" data-filter="Лабораторна">Лабораторні</button>
           <button class="filter-chip" data-filter="Практична">Практичні</button>
-          <button class="filter-chip" data-filter="active">Не виконані</button>
-          <button class="filter-chip" data-filter="done">Виконані</button>
+          <button class="filter-chip" data-filter="done">Здані</button>
         </div>
         <label class="sort-control">Сортувати:
           <select id="sort"><option value="date">Дедлайн ↑</option><option value="date-desc">Дедлайн ↓</option><option value="priority">Пріоритет</option><option value="name">Назва</option></select>
@@ -70,7 +70,7 @@
 
       <section class="table-wrap">
         <table>
-          <thead><tr><th class="check-col"></th><th>РОБОТА</th><th>ДЕДЛАЙН</th><th>СТАТУС</th><th>ПРІОРИТЕТ</th><th>ОЦІНКА</th><th></th></tr></thead>
+          <thead><tr><th class="check-col">ЗДАЧА</th><th>РОБОТА</th><th>ДЕДЛАЙН</th><th>СТАТУС</th><th>ПРІОРИТЕТ</th><th>ОЦІНКА</th><th></th></tr></thead>
           <tbody id="work-list"></tbody>
         </table>
         <div class="empty-state" id="empty-state" hidden>Робіт не знайдено. Спробуйте змінити фільтр або пошуковий запит.</div>
@@ -107,6 +107,7 @@
     </section>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
 </body>
 </html>
