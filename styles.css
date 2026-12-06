@@ -165,7 +165,7 @@
 }
 
 .nav-item.active .nav-icon[data-icon] {
-  background: #5F6B82
+  background: #fff
 }
 
 .stat-icon {
@@ -641,33 +641,38 @@ td {
 }
 
 .check-col {
-  width: 50px
+  width: 104px
 }
 
-.work-check {
-  appearance: none;
-  width: 19px;
-  height: 19px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  vertical-align: middle;
+.submit-work-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #14765333;
+  border-radius: 8px;
+  background: #e2f4ec;
+  color: #08784d;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
-  position: relative;
-  background: #fff
+  white-space: nowrap;
+  transition: background .15s, color .15s
 }
 
-.work-check:checked {
-  background: var(--purple);
-  border-color: var(--purple)
+.submit-work-btn:hover {
+  background: #08784d;
+  color: #fff
 }
 
-.work-check:checked:after {
-  content: "\2713";
-  position: absolute;
-  color: #fff;
-  font-size: 15px;
-  left: 3px;
-  top: -1px
+.submit-work-btn.is-done {
+  background: #f1f4fa;
+  border-color: var(--line);
+  color: var(--muted)
+}
+
+.submit-work-btn.is-done:hover {
+  background: #fde9ed;
+  border-color: #fde9ed;
+  color: #c5223d
 }
 
 .work-title {
@@ -894,7 +899,7 @@ td {
   color: #fff
 }
 
-.segmented#status-options button[data-status="Ð’Ð¸ÐºÐ¾Ð½Ð°Ð½Ð¾"].chosen {
+.segmented#status-options button[data-status="Виконано"].chosen {
   background: #e2f4ec;
   border-color: #e2f4ec;
   color: #08784d
