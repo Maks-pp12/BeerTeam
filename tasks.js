@@ -9,10 +9,6 @@
  * @returns {Object} Об'єкт завдання
  */
 export function createTask(title, subject, deadline, type, completed = false) {
-  if (!title || !String(title).trim()) {
-    throw new Error('Назва роботи не може бути порожньою');
-  }
-
   const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
   if (!dateRegex.test(deadline)) {
     throw new Error('Дедлайн повинен бути у форматі YYYY-MM-DD');
@@ -20,7 +16,7 @@ export function createTask(title, subject, deadline, type, completed = false) {
 
   return {
     id: generateUniqueId(),
-    title: String(title).trim(),
+    title: String(title),
     subject: String(subject),
     deadline: deadline,
     type: String(type),
@@ -44,7 +40,7 @@ export const initialTasks = [
     'Створити структуру даних',
     'Інженерія програмного забезпечення',
     '2026-11-25',
-    'Лабораторна',
+    'Лабораторна робота',
     false
   ),
 ];
@@ -85,5 +81,5 @@ export function saveTasks(tasks) {
  * @param {string} taskId - ID завдання
  */
 export function deleteTask(taskId) {
-  saveTasks(loadTasks().filter(task => String(task.id) !== String(taskId)));
+  saveTasks(loadTasks().filter(task => task.id !== taskId));
 }
