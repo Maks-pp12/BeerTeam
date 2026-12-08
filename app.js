@@ -1,4 +1,4 @@
-import { createTask, loadTasks, saveTasks } from './tasks.js';
+import { createTask, deleteTask, loadTasks, saveTasks } from './tasks.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -53,10 +53,10 @@ function validateProfile() {
 }
 
 function openProfileForm(editing = false) {
-  $('#registration-title').textContent = editing ? 'Редагувати особисті дані' : 'Створіть особистий профіль';
+  $('#registration-title').textContent = editing ? 'Редагувати особисті дані' : 'Реєстрація профілю';
   $('.registration-lead').textContent = editing
     ? 'Оновіть ім’я, прізвище або Telegram username.'
-    : 'Заповніть дані, щоб почати користуватися планувальником.';
+    : 'Вкажіть свої дані, щоб створити профіль.';
   $('#save-profile').textContent = editing ? 'Зберегти зміни' : 'Створити профіль';
   $('#cancel-profile-edit').hidden = !editing;
   $('#profile-first-name').value = editing ? currentProfile?.firstName || '' : '';
@@ -113,6 +113,7 @@ let currentFilter = 'active';
 let selectedType = 'Лабораторна';
 let selectedPriority = 'Середній';
 let selectedStatus = 'В процесі';
+let pendingDeleteId = null;
 
 const dateText = (value) => {
   const date = new Date(`${value}T12:00:00`);
@@ -243,7 +244,12 @@ function render() {
       <td><span class="status-pill ${info.className}">${info.label}</span></td>
       <td class="priority">${escapeHtml(work.priority)}</td>
       <td>${work.score ? `<button class="grade-btn">${escapeHtml(work.score)}/${escapeHtml(work.maxScore)}</button>` : '<span>—</span>'}</td>
-      <td><button class="edit-btn" aria-label="Редагувати роботу">✎</button></td>
+      <td><div class="row-actions">
+        <button class="edit-btn" type="button" aria-label="Редагувати роботу" title="Редагувати">✎</button>
+        <button class="delete-btn" type="button" aria-label="Видалити роботу" title="Видалити">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"/></svg>
+        </button>
+      </div></td>
     </tr>`;
   }).join('');
 
@@ -309,6 +315,39 @@ function closeModal() {
   $('#modal-backdrop').hidden = true;
 }
 
+function openDeleteConfirm(work) {
+  pendingDeleteId = work.id;
+  $('#delete-work-name').textContent = work.title;
+  $('#delete-confirm-backdrop').hidden = false;
+  setTimeout(() => $('#cancel-delete').focus(), 0);
+}
+
+function closeDeleteConfirm() {
+  $('#delete-confirm-backdrop').hidden = true;
+  pendingDeleteId = null;
+}
+
+function deletePendingWork() {
+  if (pendingDeleteId === null) return;
+  const work = works.find(item => String(item.id) === String(pendingDeleteId));
+  if (!work) {
+    closeDeleteConfirm();
+    return;
+  }
+
+  try {
+    deleteTask(work.id);
+  } catch (error) {
+    showToast(error.message || 'Не вдалося видалити роботу');
+    return;
+  }
+
+  works = works.filter(item => String(item.id) !== String(pendingDeleteId));
+  closeDeleteConfirm();
+  render();
+  showToast('Роботу видалено');
+}
+
 function showToast(message) {
   const toast = $('#toast');
   toast.textContent = message;
@@ -327,8 +366,19 @@ $('#add-work').addEventListener('click', () => {
 $('#close-modal').addEventListener('click', closeModal);
 $('#cancel-modal').addEventListener('click', closeModal);
 $('#modal-backdrop').addEventListener('click', event => { if (event.target === event.currentTarget) closeModal(); });
+$('#close-delete-confirm').addEventListener('click', closeDeleteConfirm);
+$('#cancel-delete').addEventListener('click', closeDeleteConfirm);
+$('#confirm-delete').addEventListener('click', deletePendingWork);
+$('#delete-confirm-backdrop').addEventListener('click', event => {
+  if (event.target === event.currentTarget) closeDeleteConfirm();
+});
 
-document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeModal();
+    closeDeleteConfirm();
+  }
+});
 
 $$('[data-filter]').forEach(button => button.addEventListener('click', () => {
   $$('.filter-chip').forEach(item => item.classList.remove('selected'));
@@ -404,6 +454,14 @@ $('#work-list').addEventListener('click', event => {
     const row = editButton.closest('tr');
     const work = works.find(item => String(item.id) === String(row.dataset.id));
     if (work) openModal(work);
+    return;
+  }
+
+  const deleteButton = event.target.closest('.delete-btn');
+  if (deleteButton) {
+    const row = deleteButton.closest('tr');
+    const work = works.find(item => String(item.id) === String(row.dataset.id));
+    if (work) openDeleteConfirm(work);
   }
 });
 
@@ -428,28 +486,75 @@ profileView.innerHTML = `
 
 <section class="profile-kpis">
   <article class="profile-kpi"><h3>Загальна кількість отриманих балів <span class="profile-icon-mask grid-icon" aria-hidden="true"></span></h3><div class="profile-progress-line"><i></i></div><p id="profile-score-note">Оцінок ще немає — ще не нуль балів.</p></article>
-  <article class="profile-kpi"><h3>Оцінено заданих робіт <span class="profile-icon-mask check-icon" aria-hidden="true"></span></h3><strong class="profile-big-number" id="profile-rated">0 із 2</strong><p>Бали ще не внесено до жодної роботи.</p></article>
-  <article class="profile-kpi"><h3>Очікують внесення балів <span class="profile-icon-mask clock-icon" aria-hidden="true"></span></h3><strong class="profile-big-number" id="profile-unrated">2</strong><p>Додайте отримані та максимальні бали.</p></article>
+  <article class="profile-kpi"><h3>Оцінено заданих робіт <span class="profile-icon-mask check-icon" aria-hidden="true"></span></h3><strong class="profile-big-number" id="profile-rated">0 із 0</strong><p id="profile-rated-note">Бали ще не внесено до жодної роботи.</p></article>
+  <article class="profile-kpi"><h3>Очікують внесення балів <span class="profile-icon-mask clock-icon" aria-hidden="true"></span></h3><strong class="profile-big-number" id="profile-unrated">0</strong><p id="profile-unrated-note">Додайте отримані та максимальні бали.</p></article>
 </section>
 
 <section class="profile-table-card">
-  <header class="profile-card-heading"><h3>Здані роботи <span id="profile-graded-count">2</span></h3><p>2 роботи очікують внесення балів</p></header>
-  <div class="profile-table-wrap"><table class="profile-table"><thead><tr><th>РОБОТА / ПРЕДМЕТ</th><th>ДАТА</th><th>СТАТУС</th><th>ОТРИМАНО / МАКС.</th><th>ДІЯ</th></tr></thead><tbody>
-    <tr><td><strong>Лабораторна №2 — Робота з Git</strong><small>Основи програмування</small></td><td>1 грудня</td><td><span class="status-pill status-done">Здано</span></td><td><b>— / —</b><small>Бали не внесено</small></td><td><button class="profile-grade-btn">Внести бали</button></td></tr>
-    <tr><td><strong>Практична №4 — Обхід графів</strong><small>Дискретна математика</small></td><td>8 грудня</td><td><span class="status-pill status-done">Здано</span></td><td><b>— / —</b><small>Бали не внесено</small></td><td><button class="profile-grade-btn">Внести бали</button></td></tr>
-  </tbody></table></div>
+  <header class="profile-card-heading"><h3>Здані роботи <span id="profile-graded-count">0</span></h3><p id="profile-ungraded-summary">Оцінок ще немає</p></header>
+  <div class="profile-table-wrap"><table class="profile-table"><thead><tr><th>РОБОТА / ПРЕДМЕТ</th><th>ДАТА</th><th>СТАТУС</th><th>ОТРИМАНО / МАКС.</th><th>ДІЯ</th></tr></thead><tbody id="profile-graded-list"></tbody></table></div>
   <footer class="profile-card-footer">Внести отримані та максимальні бали. Після збереження оцінку можна редагувати.</footer>
 </section>
 
 <section class="subject-grades">
   <header><h3>Бали за предметами</h3><p>Лише предмети із зданими роботами</p></header>
-  <div class="subject-grade-grid">
-    <article><h4>Основи програмування</h4><div><strong>—</strong><span>1 здана робота · 0 оцінених</span></div><p>Ще немає балів</p></article>
-    <article><h4>Дискретна математика</h4><div><strong>—</strong><span>1 здана робота · 0 оцінених</span></div><p>Ще немає балів</p></article>
-  </div>
+  <div class="subject-grade-grid" id="subject-grade-grid"></div>
   <p class="subject-grades-footer">Підсумок зміниться після внесення першої оцінки. Роботи без балів не враховуються у сумі.</p>
 </section>`;
 $('.main-content').appendChild(profileView);
+
+function renderProfileJournal() {
+  const completedWorks = works.filter(work => work.completed);
+  const gradedWorks = completedWorks.filter(work => work.score !== '' && work.score != null && work.maxScore !== '' && work.maxScore != null);
+  const ungradedCount = completedWorks.length - gradedWorks.length;
+  const totalScore = gradedWorks.reduce((sum, work) => sum + Number(work.score), 0);
+  const totalMaxScore = gradedWorks.reduce((sum, work) => sum + Number(work.maxScore), 0);
+
+  $('#profile-graded-count').textContent = completedWorks.length;
+  $('#profile-score-note').textContent = gradedWorks.length
+    ? `${totalScore} із ${totalMaxScore} балів у ${gradedWorks.length} оцінених роботах.`
+    : 'Оцінок ще немає — ще не нуль балів.';
+  $('#profile-rated').textContent = `${gradedWorks.length} із ${completedWorks.length}`;
+  $('#profile-rated-note').textContent = gradedWorks.length
+    ? `Бали внесено до ${gradedWorks.length} робіт.`
+    : 'Бали ще не внесено до жодної роботи.';
+  $('#profile-unrated').textContent = ungradedCount;
+  $('#profile-unrated-note').textContent = ungradedCount
+    ? 'Додайте отримані та максимальні бали.'
+    : 'Усі здані роботи оцінені.';
+  $('#profile-ungraded-summary').textContent = ungradedCount
+    ? `${ungradedCount} робіт очікують оцінювання`
+    : 'Усі роботи оцінені';
+
+  $('#profile-graded-list').innerHTML = completedWorks.length
+    ? completedWorks.map(work => {
+      const hasGrade = work.score !== '' && work.score != null && work.maxScore !== '' && work.maxScore != null;
+      return `<tr>
+        <td><strong>${escapeHtml(work.title)}</strong><small>${escapeHtml(work.subject)}</small></td>
+        <td>${dateText(work.deadline)}</td>
+        <td><span class="status-pill status-done">Здано</span></td>
+        <td><b>${hasGrade ? `${escapeHtml(work.score)} / ${escapeHtml(work.maxScore)}` : '— / —'}</b><small>${hasGrade ? 'Бали внесено' : 'Бали не внесено'}</small></td>
+        <td><button class="profile-grade-btn" type="button" data-grade-id="${escapeHtml(work.id)}">${hasGrade ? 'Редагувати' : 'Внести бали'}</button></td>
+      </tr>`;
+    }).join('')
+    : '<tr><td class="profile-empty" colspan="5">Зданих робіт поки немає.</td></tr>';
+
+  const subjectGroups = completedWorks.reduce((groups, work) => {
+    const group = groups.find(item => item.subject === work.subject);
+    if (group) group.works.push(work);
+    else groups.push({ subject: work.subject, works: [work] });
+    return groups;
+  }, []);
+
+  $('#subject-grade-grid').innerHTML = subjectGroups.length
+    ? subjectGroups.map(group => {
+      const graded = group.works.filter(work => work.score !== '' && work.score != null && work.maxScore !== '' && work.maxScore != null);
+      const score = graded.reduce((sum, work) => sum + Number(work.score), 0);
+      const maxScore = graded.reduce((sum, work) => sum + Number(work.maxScore), 0);
+      return `<article><h4>${escapeHtml(group.subject)}</h4><div><strong>${graded.length ? `${score} / ${maxScore}` : '—'}</strong><span>${group.works.length} зданих · ${graded.length} оцінених</span></div><p>${graded.length ? 'Підсумок за оціненими роботами' : 'Ще немає балів'}</p></article>`;
+    }).join('')
+    : '<p class="subject-empty">Зданих робіт поки немає.</p>';
+}
 
 function showProfile(show) {
   ['.stats-grid','.toolbar','.table-wrap','.mobile-note'].forEach(selector => $(selector).hidden = show);
@@ -458,6 +563,7 @@ function showProfile(show) {
   $('#add-work').textContent = show ? '← До списку робіт' : '＋ Нова робота';
   $('#add-work').classList.toggle('back-to-works', show);
   if (show) {
+    renderProfileJournal();
     $('h1').textContent = 'Мій профіль';
     $('#profile-display-name').textContent = currentProfile
       ? `${currentProfile.firstName} ${currentProfile.lastName}`

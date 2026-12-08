@@ -16,8 +16,8 @@
         <span class="brand-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>
         <span>ЗдайВчасно</span>
       </div>
-      <h2 id="registration-title">Створіть особистий профіль</h2>
-      <p class="registration-lead">Заповніть дані, щоб почати користуватися планувальником.</p>
+      <h2 id="registration-title">Реєстрація профілю</h2>
+      <p class="registration-lead">Вкажіть свої дані, щоб створити профіль.</p>
       <form id="profile-form" novalidate>
         <div class="registration-field">
           <label for="profile-first-name">Ім’я <span aria-hidden="true">*</span></label>
@@ -33,6 +33,7 @@
           <label for="profile-telegram">Telegram username</label>
           <input id="profile-telegram" name="telegram" type="text" autocomplete="nickname" placeholder="@username" aria-describedby="telegram-error">
           <small class="field-error" id="telegram-error"></small>
+          <small class="registration-hint">Бот надсилатиме нагадування в цей акаунт.</small>
         </div>
         <div class="registration-actions">
           <button type="button" class="secondary-btn" id="cancel-profile-edit" hidden>Скасувати</button>
@@ -135,6 +136,21 @@
         <div class="field full"><label for="notes">Нотатки</label><textarea id="notes" rows="2" placeholder="Посилання, вимоги, коментарі до заданої роботи"></textarea></div>
         <footer class="modal-footer"><button type="button" class="secondary-btn" id="cancel-modal">Скасувати</button><button type="submit" class="primary-btn">Зберегти роботу</button></footer>
       </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="delete-confirm-backdrop" hidden>
+    <section class="modal delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
+      <header class="modal-header">
+        <h2 id="delete-confirm-title">Видалити роботу?</h2>
+        <button class="icon-btn" id="close-delete-confirm" type="button" aria-label="Закрити">×</button>
+      </header>
+      <div class="delete-confirm-content">
+        <p>Ви впевнені, що хочете видалити роботу <strong id="delete-work-name"></strong>? Цю дію не можна скасувати.</p>
+      </div>
+      <footer class="modal-footer delete-confirm-footer">
+        <button type="button" class="secondary-btn" id="cancel-delete">Скасувати</button>
+        <button type="button" class="danger-btn" id="confirm-delete">Видалити</button>
+      </footer>
     </section>
   </div>
   <div class="toast" id="toast" role="status"></div>

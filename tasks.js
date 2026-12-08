@@ -85,5 +85,5 @@ export function saveTasks(tasks) {
  * @param {string} taskId - ID завдання
  */
 export function deleteTask(taskId) {
-  saveTasks(loadTasks().filter(task => task.id !== taskId));
+  saveTasks(loadTasks().filter(task => String(task.id) !== String(taskId)));
 }
