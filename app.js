@@ -23,6 +23,43 @@ function normalizeTelegram(value) {
   return trimmed.startsWith('@') ? trimmed : `@${trimmed}`;
 }
 
+function hasGrade(work) {
+  return String(work.score ?? '').trim() !== '' &&
+    String(work.maxScore ?? '').trim() !== '';
+}
+
+function validateGrade(score, maxScore) {
+  const scoreEmpty = String(score ?? '').trim() === '';
+  const maxScoreEmpty = String(maxScore ?? '').trim() === '';
+  if (scoreEmpty && maxScoreEmpty) return null;
+  const scoreValue = scoreEmpty ? null : Number(score);
+  const maxScoreValue = maxScoreEmpty ? null : Number(maxScore);
+  if (!scoreEmpty && (!Number.isFinite(scoreValue) || scoreValue < 0)) {
+    return { message: 'Отримана кількість балів не може бути від’ємною.', scoreError: 'Введіть невід’ємне число.', maxScoreError: '' };
+  }
+  if (!maxScoreEmpty && (!Number.isFinite(maxScoreValue) || maxScoreValue < 0)) {
+    return { message: 'Максимальна кількість балів не може бути від’ємною.', scoreError: '', maxScoreError: 'Введіть невід’ємне число.' };
+  }
+  if (!maxScoreEmpty && maxScoreValue === 0) {
+    return {
+      message: 'Максимальна кількість балів має бути більшою за нуль.',
+      scoreError: scoreEmpty ? 'Вкажіть отримані бали.' : '',
+      maxScoreError: 'Максимум балів має бути більшим за нуль.'
+    };
+  }
+  if (scoreEmpty || maxScoreEmpty) {
+    return {
+      message: 'Заповніть обидва поля оцінки.',
+      scoreError: scoreEmpty ? 'Вкажіть отримані бали.' : '',
+      maxScoreError: maxScoreEmpty ? 'Вкажіть максимальну кількість балів.' : ''
+    };
+  }
+  if (scoreValue > maxScoreValue) {
+    return { message: 'Отримані бали не можуть перевищувати максимальні.', scoreError: 'Отримані бали більші за максимум.', maxScoreError: '' };
+  }
+  return null;
+}
+
 function validateProfile() {
   const firstName = $('#profile-first-name').value.trim();
   const lastName = $('#profile-last-name').value.trim();
@@ -243,7 +280,7 @@ function render() {
       <td><div>${dateText(work.deadline)}</div></td>
       <td><span class="status-pill ${info.className}">${info.label}</span></td>
       <td class="priority">${escapeHtml(work.priority)}</td>
-      <td>${work.score ? `<button class="grade-btn">${escapeHtml(work.score)}/${escapeHtml(work.maxScore)}</button>` : '<span>—</span>'}</td>
+      <td>${hasGrade(work) ? `<button class="grade-btn">${escapeHtml(work.score)}/${escapeHtml(work.maxScore)}</button>` : '<span>—</span>'}</td>
       <td><div class="row-actions">
         <button class="edit-btn" type="button" aria-label="Редагувати роботу" title="Редагувати">✎</button>
         <button class="delete-btn" type="button" aria-label="Видалити роботу" title="Видалити">
@@ -298,8 +335,10 @@ function openModal(work = null) {
   $('#reminder').value = 'За 2 дні';
   $('#work-date').value = work?.deadline || toIsoDate(new Date());
   $('#work-time').value = work?.time || '23:59';
-  $('#score').value = work?.score || '';
-  $('#max-score').value = work?.maxScore || '';
+  $('#score').value = work?.score ?? '';
+  $('#max-score').value = work?.maxScore ?? '';
+  $('#score-error').textContent = '';
+  $('#max-score-error').textContent = '';
   $('#notes').value = work?.notes || '';
   selectedType = work?.type || 'Лабораторна';
   selectedPriority = work?.priority || 'Середній';
@@ -325,6 +364,21 @@ function openDeleteConfirm(work) {
 function closeDeleteConfirm() {
   $('#delete-confirm-backdrop').hidden = true;
   pendingDeleteId = null;
+}
+
+function openGradeModal(work) {
+  $('#grade-work-id').value = work.id;
+  $('#grade-work-context').textContent = `${work.title} · ${work.subject}`;
+  $('#grade-score').value = work.score ?? '';
+  $('#grade-max-score').value = work.maxScore ?? '';
+  $('#grade-score-error').textContent = '';
+  $('#grade-max-score-error').textContent = '';
+  $('#grade-modal-backdrop').hidden = false;
+  setTimeout(() => $('#grade-score').focus(), 0);
+}
+
+function closeGradeModal() {
+  $('#grade-modal-backdrop').hidden = true;
 }
 
 function deletePendingWork() {
@@ -372,11 +426,17 @@ $('#confirm-delete').addEventListener('click', deletePendingWork);
 $('#delete-confirm-backdrop').addEventListener('click', event => {
   if (event.target === event.currentTarget) closeDeleteConfirm();
 });
+$('#close-grade-modal').addEventListener('click', closeGradeModal);
+$('#cancel-grade').addEventListener('click', closeGradeModal);
+$('#grade-modal-backdrop').addEventListener('click', event => {
+  if (event.target === event.currentTarget) closeGradeModal();
+});
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     closeModal();
     closeDeleteConfirm();
+    closeGradeModal();
   }
 });
 
@@ -408,6 +468,13 @@ $('#work-form').addEventListener('submit', event => {
   const deadline = $('#work-date').value;
   const completed = selectedStatus === 'Виконано';
   const id = $('#work-id').value;
+  const gradeError = validateGrade($('#score').value, $('#max-score').value);
+  $('#score-error').textContent = gradeError?.scoreError || '';
+  $('#max-score-error').textContent = gradeError?.maxScoreError || '';
+  if (gradeError) {
+    showToast(gradeError.message);
+    return;
+  }
 
   try {
     const validatedTask = createTask(title, subject, deadline, selectedType, completed);
@@ -485,7 +552,7 @@ profileView.innerHTML = `
 </section>
 
 <section class="profile-kpis">
-  <article class="profile-kpi"><h3>Загальна кількість отриманих балів <span class="profile-icon-mask grid-icon" aria-hidden="true"></span></h3><div class="profile-progress-line"><i></i></div><p id="profile-score-note">Оцінок ще немає — ще не нуль балів.</p></article>
+  <article class="profile-kpi"><h3>Загальна кількість отриманих балів <span class="profile-icon-mask grid-icon" aria-hidden="true"></span></h3><div class="profile-progress-line"><i id="profile-score-progress"></i></div><p id="profile-score-note">Оцінок ще немає — ще не нуль балів.</p></article>
   <article class="profile-kpi"><h3>Оцінено заданих робіт <span class="profile-icon-mask check-icon" aria-hidden="true"></span></h3><strong class="profile-big-number" id="profile-rated">0 із 0</strong><p id="profile-rated-note">Бали ще не внесено до жодної роботи.</p></article>
   <article class="profile-kpi"><h3>Очікують внесення балів <span class="profile-icon-mask clock-icon" aria-hidden="true"></span></h3><strong class="profile-big-number" id="profile-unrated">0</strong><p id="profile-unrated-note">Додайте отримані та максимальні бали.</p></article>
 </section>
@@ -505,36 +572,43 @@ $('.main-content').appendChild(profileView);
 
 function renderProfileJournal() {
   const completedWorks = works.filter(work => work.completed);
-  const gradedWorks = completedWorks.filter(work => work.score !== '' && work.score != null && work.maxScore !== '' && work.maxScore != null);
+  const gradedWorks = completedWorks.filter(hasGrade);
   const ungradedCount = completedWorks.length - gradedWorks.length;
   const totalScore = gradedWorks.reduce((sum, work) => sum + Number(work.score), 0);
   const totalMaxScore = gradedWorks.reduce((sum, work) => sum + Number(work.maxScore), 0);
 
   $('#profile-graded-count').textContent = completedWorks.length;
+  $('#profile-score-progress').style.width = totalMaxScore
+    ? `${Math.min(100, totalScore / totalMaxScore * 100)}%`
+    : '0%';
   $('#profile-score-note').textContent = gradedWorks.length
-    ? `${totalScore} із ${totalMaxScore} балів у ${gradedWorks.length} оцінених роботах.`
+    ? `${totalScore} отримано з ${totalMaxScore} можливих балів.`
     : 'Оцінок ще немає — ще не нуль балів.';
   $('#profile-rated').textContent = `${gradedWorks.length} із ${completedWorks.length}`;
   $('#profile-rated-note').textContent = gradedWorks.length
-    ? `Бали внесено до ${gradedWorks.length} робіт.`
+    ? `Оцінок внесено: ${gradedWorks.length}.`
     : 'Бали ще не внесено до жодної роботи.';
   $('#profile-unrated').textContent = ungradedCount;
-  $('#profile-unrated-note').textContent = ungradedCount
-    ? 'Додайте отримані та максимальні бали.'
-    : 'Усі здані роботи оцінені.';
-  $('#profile-ungraded-summary').textContent = ungradedCount
-    ? `${ungradedCount} робіт очікують оцінювання`
-    : 'Усі роботи оцінені';
+  $('#profile-unrated-note').textContent = !completedWorks.length
+    ? 'Здайте роботу, щоб додати оцінку.'
+    : ungradedCount
+      ? 'Додайте отримані та максимальні бали.'
+      : 'Усі здані роботи оцінені.';
+  $('#profile-ungraded-summary').textContent = !completedWorks.length
+    ? 'Зданих робіт немає'
+    : ungradedCount
+      ? `Очікують оцінювання: ${ungradedCount}`
+      : 'Усі роботи оцінені';
 
   $('#profile-graded-list').innerHTML = completedWorks.length
     ? completedWorks.map(work => {
-      const hasGrade = work.score !== '' && work.score != null && work.maxScore !== '' && work.maxScore != null;
+      const isGraded = hasGrade(work);
       return `<tr>
         <td><strong>${escapeHtml(work.title)}</strong><small>${escapeHtml(work.subject)}</small></td>
         <td>${dateText(work.deadline)}</td>
         <td><span class="status-pill status-done">Здано</span></td>
-        <td><b>${hasGrade ? `${escapeHtml(work.score)} / ${escapeHtml(work.maxScore)}` : '— / —'}</b><small>${hasGrade ? 'Бали внесено' : 'Бали не внесено'}</small></td>
-        <td><button class="profile-grade-btn" type="button" data-grade-id="${escapeHtml(work.id)}">${hasGrade ? 'Редагувати' : 'Внести бали'}</button></td>
+        <td><b>${isGraded ? `${escapeHtml(work.score)} / ${escapeHtml(work.maxScore)}` : '— / —'}</b><small>${isGraded ? 'Бали внесено' : 'Бали не внесено'}</small></td>
+        <td><button class="profile-grade-btn" type="button" data-grade-id="${escapeHtml(work.id)}">${isGraded ? 'Редагувати' : 'Внести бали'}</button></td>
       </tr>`;
     }).join('')
     : '<tr><td class="profile-empty" colspan="5">Зданих робіт поки немає.</td></tr>';
@@ -548,7 +622,7 @@ function renderProfileJournal() {
 
   $('#subject-grade-grid').innerHTML = subjectGroups.length
     ? subjectGroups.map(group => {
-      const graded = group.works.filter(work => work.score !== '' && work.score != null && work.maxScore !== '' && work.maxScore != null);
+      const graded = group.works.filter(hasGrade);
       const score = graded.reduce((sum, work) => sum + Number(work.score), 0);
       const maxScore = graded.reduce((sum, work) => sum + Number(work.maxScore), 0);
       return `<article><h4>${escapeHtml(group.subject)}</h4><div><strong>${graded.length ? `${score} / ${maxScore}` : '—'}</strong><span>${group.works.length} зданих · ${graded.length} оцінених</span></div><p>${graded.length ? 'Підсумок за оціненими роботами' : 'Ще немає балів'}</p></article>`;
@@ -621,6 +695,48 @@ $('#profile-form').addEventListener('submit', event => {
 $('#cancel-profile-edit').addEventListener('click', () => closeProfileForm());
 profileView.addEventListener('click', event => {
   if (event.target.closest('#edit-profile')) openProfileForm(true);
+  const gradeButton = event.target.closest('[data-grade-id]');
+  if (gradeButton) {
+    const work = works.find(item => String(item.id) === String(gradeButton.dataset.gradeId));
+    if (work?.completed) openGradeModal(work);
+  }
+});
+
+$('#grade-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const score = $('#grade-score').value.trim();
+  const maxScore = $('#grade-max-score').value.trim();
+  const validation = validateGrade(score, maxScore);
+  $('#grade-score-error').textContent = validation?.scoreError || '';
+  $('#grade-max-score-error').textContent = validation?.maxScoreError || '';
+  if (validation) {
+    showToast(validation.message);
+    return;
+  }
+
+  const workId = $('#grade-work-id').value;
+  const work = works.find(item => String(item.id) === String(workId) && item.completed);
+  if (!work) {
+    closeGradeModal();
+    showToast('Здану роботу не знайдено');
+    return;
+  }
+
+  const updatedWorks = works.map(item => String(item.id) === String(workId)
+    ? { ...item, score, maxScore }
+    : item);
+  try {
+    saveTasks(updatedWorks);
+  } catch (error) {
+    showToast(error.message || 'Не вдалося зберегти бали');
+    return;
+  }
+
+  works = updatedWorks;
+  closeGradeModal();
+  render();
+  renderProfileJournal();
+  showToast('Бали збережено');
 });
 
 if (currentProfile?.firstName && currentProfile?.lastName) {

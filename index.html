@@ -129,8 +129,8 @@
         <div class="field full"><label>Пріоритет</label><div class="segmented" id="priority-options"><button type="button" data-priority="Низький">Низький</button><button type="button" class="chosen" data-priority="Середній">Середній</button><button type="button" data-priority="Високий">Високий</button></div></div>
         <div class="field full"><label>Статус роботи</label><div class="segmented" id="status-options"><button type="button" class="chosen" data-status="В процесі">В процесі</button><button type="button" data-status="Виконано">Виконано</button></div></div>
         <div class="field-grid">
-          <div class="field"><label for="score">Отримано балів</label><input type="number" min="0" id="score" placeholder="Введіть отримані бали"></div>
-          <div class="field"><label for="max-score">Максимум балів</label><input type="number" min="0" id="max-score" placeholder="Введіть максимальні бали"></div>
+          <div class="field"><label for="score">Отримано балів</label><input type="number" step="any" id="score" aria-describedby="score-error" placeholder="Введіть отримані бали"><small class="field-error" id="score-error"></small></div>
+          <div class="field"><label for="max-score">Максимум балів</label><input type="number" step="any" id="max-score" aria-describedby="max-score-error" placeholder="Введіть максимальні бали"><small class="field-error" id="max-score-error"></small></div>
         </div>
         <p class="helper-text">Бали заповнюються після здачі роботи.</p>
         <div class="field full"><label for="notes">Нотатки</label><textarea id="notes" rows="2" placeholder="Посилання, вимоги, коментарі до заданої роботи"></textarea></div>
@@ -151,6 +151,35 @@
         <button type="button" class="secondary-btn" id="cancel-delete">Скасувати</button>
         <button type="button" class="danger-btn" id="confirm-delete">Видалити</button>
       </footer>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="grade-modal-backdrop" hidden>
+    <section class="modal grade-modal" role="dialog" aria-modal="true" aria-labelledby="grade-modal-title">
+      <header class="modal-header">
+        <h2 id="grade-modal-title">Внести бали</h2>
+        <button class="icon-btn" id="close-grade-modal" type="button" aria-label="Закрити">×</button>
+      </header>
+      <form id="grade-form" novalidate>
+        <input type="hidden" id="grade-work-id">
+        <p class="grade-work-context" id="grade-work-context"></p>
+        <div class="field-grid">
+          <div class="field">
+            <label for="grade-score">Отримано балів</label>
+            <input id="grade-score" type="number" step="any" inputmode="decimal" aria-describedby="grade-score-error" placeholder="Наприклад, 85">
+            <small class="field-error" id="grade-score-error"></small>
+          </div>
+          <div class="field">
+            <label for="grade-max-score">Максимум балів</label>
+            <input id="grade-max-score" type="number" step="any" inputmode="decimal" aria-describedby="grade-max-score-error" placeholder="Наприклад, 100">
+            <small class="field-error" id="grade-max-score-error"></small>
+          </div>
+        </div>
+        <p class="helper-text">Залиште обидва поля порожніми, щоб прибрати оцінку.</p>
+        <footer class="modal-footer">
+          <button type="button" class="secondary-btn" id="cancel-grade">Скасувати</button>
+          <button type="submit" class="primary-btn">Зберегти бали</button>
+        </footer>
+      </form>
     </section>
   </div>
   <div class="toast" id="toast" role="status"></div>

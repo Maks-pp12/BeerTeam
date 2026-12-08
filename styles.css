@@ -1251,6 +1251,10 @@ table {
   margin-top: 4px
 }
 
+.profile-view > * {
+  min-width: 0
+}
+
 .profile-view[hidden] {
   display: none
 }
@@ -1555,6 +1559,11 @@ table {
   border-collapse: collapse
 }
 
+.profile-table-wrap {
+  width: 100%;
+  overflow-x: auto
+}
+
 .profile-table th {
   height: 38px;
   font-size: 9px;
@@ -1674,6 +1683,34 @@ table {
   font-size: 10px;
   color: var(--muted);
   margin: 8px 0 0
+}
+
+@media(max-width: 820px) {
+  .profile-kpis {
+    grid-template-columns: 1fr
+  }
+
+  .profile-kpi {
+    height: auto;
+    min-height: 128px
+  }
+
+  .profile-table {
+    min-width: 720px
+  }
+
+  .profile-card-heading {
+    height: auto;
+    min-height: 58px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px
+  }
+
+  .subject-grade-grid {
+    grid-template-columns: 1fr
+  }
 }
 
 @media(max-width: 480px) {
