@@ -3,6 +3,80 @@ import { createTask, loadTasks, saveTasks } from './tasks.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+const PROFILE_STORAGE_KEY = 'zday-vchasno-profile';
+
+function loadProfile() {
+  try {
+    const profile = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY));
+    if (profile && typeof profile === 'object') return profile;
+  } catch (error) {
+    return null;
+  }
+  return null;
+}
+
+let currentProfile = loadProfile();
+
+function normalizeTelegram(value) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return '';
+  return trimmed.startsWith('@') ? trimmed : `@${trimmed}`;
+}
+
+function validateProfile() {
+  const firstName = $('#profile-first-name').value.trim();
+  const lastName = $('#profile-last-name').value.trim();
+  const telegram = $('#profile-telegram').value.trim();
+  let valid = true;
+
+  const setError = (fieldId, message) => {
+    const input = $(fieldId === 'first-name-error' ? '#profile-first-name' : fieldId === 'last-name-error' ? '#profile-last-name' : '#profile-telegram');
+    const error = $(`#${fieldId}`);
+    error.textContent = message;
+    input.classList.toggle('invalid', Boolean(message));
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    if (message) valid = false;
+  };
+
+  setError('first-name-error', firstName ? '' : 'Введіть ім’я');
+  setError('last-name-error', lastName ? '' : 'Введіть прізвище');
+
+  if (telegram) {
+    const telegramValue = telegram.replace(/^@/, '');
+    const telegramValid = /^[A-Za-z0-9][A-Za-z0-9_]{4,31}$/.test(telegramValue);
+    setError('telegram-error', telegramValid ? '' : 'Введіть Telegram username у форматі @username (5–32 символи)');
+  } else {
+    setError('telegram-error', '');
+  }
+
+  return valid ? { firstName, lastName, telegram: normalizeTelegram(telegram) } : null;
+}
+
+function openProfileForm(editing = false) {
+  $('#registration-title').textContent = editing ? 'Редагувати особисті дані' : 'Створіть особистий профіль';
+  $('.registration-lead').textContent = editing
+    ? 'Оновіть ім’я, прізвище або Telegram username.'
+    : 'Заповніть дані, щоб почати користуватися планувальником.';
+  $('#save-profile').textContent = editing ? 'Зберегти зміни' : 'Створити профіль';
+  $('#cancel-profile-edit').hidden = !editing;
+  $('#profile-first-name').value = editing ? currentProfile?.firstName || '' : '';
+  $('#profile-last-name').value = editing ? currentProfile?.lastName || '' : '';
+  $('#profile-telegram').value = editing ? currentProfile?.telegram || '' : '';
+  ['first-name-error', 'last-name-error', 'telegram-error'].forEach(id => {
+    $(`#${id}`).textContent = '';
+  });
+  $$('#profile-form input').forEach(input => {
+    input.classList.remove('invalid');
+    input.setAttribute('aria-invalid', 'false');
+  });
+  $('#profile-registration').hidden = false;
+  setTimeout(() => $('#profile-first-name').focus(), 0);
+}
+
+function closeProfileForm() {
+  $('#profile-registration').hidden = true;
+}
+
 function createDefaultWorks() {
   return [
     { ...createTask('Лабораторна №4 — Алгоритми Краскала і Прима', 'Дискретна математика', '2026-12-06', 'Лабораторна', false), time: '23:59', priority: 'Високий', score: '', maxScore: '', notes: '' },
@@ -341,8 +415,9 @@ profileView.innerHTML = `
 <section class="profile-summary">
   <div class="profile-person">
     <div class="profile-avatar"><span class="profile-icon-mask user-icon" aria-hidden="true"></span></div>
-    <div><h2>Ім’я не вказано</h2><p>Особисті дані ще не додано</p></div>
+    <div><h2 id="profile-display-name">Ім’я не вказано</h2><p id="profile-display-telegram">Особисті дані ще не додано</p></div>
   </div>
+  <button type="button" class="profile-edit-btn" id="edit-profile">Редагувати дані</button>
   <div class="profile-metrics">
     <div><strong id="profile-total">6</strong><span>Усього робіт</span></div>
     <div><strong id="profile-progress">3</strong><span>В процесі</span></div>
@@ -384,6 +459,10 @@ function showProfile(show) {
   $('#add-work').classList.toggle('back-to-works', show);
   if (show) {
     $('h1').textContent = 'Мій профіль';
+    $('#profile-display-name').textContent = currentProfile
+      ? `${currentProfile.firstName} ${currentProfile.lastName}`
+      : 'Ім’я не вказано';
+    $('#profile-display-telegram').textContent = currentProfile?.telegram || 'Telegram не вказано';
     $('#profile-done').textContent = works.filter(w => w.completed).length;
     $('#profile-progress').textContent = works.filter(w => !w.completed && !getWorkDeadlineInfo(w).isOverdue).length;
     $('#profile-total').textContent = works.length;
@@ -418,5 +497,32 @@ $$('.subject').forEach(button => button.addEventListener('click', () => {
   $('#search').value = button.dataset.subject;
   render();
 }));
+
+$('#profile-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const profile = validateProfile();
+  if (!profile) return;
+
+  currentProfile = profile;
+  localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+  closeProfileForm();
+  $('.app-shell').hidden = false;
+  showProfile(false);
+  $$('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.nav === 'all'));
+  showToast('Профіль збережено');
+});
+
+$('#cancel-profile-edit').addEventListener('click', () => closeProfileForm());
+profileView.addEventListener('click', event => {
+  if (event.target.closest('#edit-profile')) openProfileForm(true);
+});
+
+if (currentProfile?.firstName && currentProfile?.lastName) {
+  closeProfileForm();
+  $('.app-shell').hidden = false;
+} else {
+  $('.app-shell').hidden = true;
+  openProfileForm(false);
+}
 
 render();

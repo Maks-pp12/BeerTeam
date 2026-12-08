@@ -10,6 +10,37 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="profile-registration" id="profile-registration" hidden>
+    <section class="registration-card" role="dialog" aria-modal="true" aria-labelledby="registration-title">
+      <div class="registration-brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>
+        <span>ЗдайВчасно</span>
+      </div>
+      <h2 id="registration-title">Створіть особистий профіль</h2>
+      <p class="registration-lead">Заповніть дані, щоб почати користуватися планувальником.</p>
+      <form id="profile-form" novalidate>
+        <div class="registration-field">
+          <label for="profile-first-name">Ім’я <span aria-hidden="true">*</span></label>
+          <input id="profile-first-name" name="firstName" type="text" autocomplete="given-name" placeholder="Введіть ім’я" aria-describedby="first-name-error">
+          <small class="field-error" id="first-name-error"></small>
+        </div>
+        <div class="registration-field">
+          <label for="profile-last-name">Прізвище <span aria-hidden="true">*</span></label>
+          <input id="profile-last-name" name="lastName" type="text" autocomplete="family-name" placeholder="Введіть прізвище" aria-describedby="last-name-error">
+          <small class="field-error" id="last-name-error"></small>
+        </div>
+        <div class="registration-field">
+          <label for="profile-telegram">Telegram username</label>
+          <input id="profile-telegram" name="telegram" type="text" autocomplete="nickname" placeholder="@username" aria-describedby="telegram-error">
+          <small class="field-error" id="telegram-error"></small>
+        </div>
+        <div class="registration-actions">
+          <button type="button" class="secondary-btn" id="cancel-profile-edit" hidden>Скасувати</button>
+          <button type="submit" class="primary-btn" id="save-profile">Створити профіль</button>
+        </div>
+      </form>
+    </section>
+  </div>
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="ЗдайВчасно">
