@@ -1,0 +1,7 @@
+{
+  "name": "zday-vchasno",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ЗдайВчасно — трекер дедлайнів із Telegram-ботом",
+  "engines": { "node": "20.x" }
+}
