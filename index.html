@@ -95,13 +95,9 @@
         <button class="nav-item" data-nav="overdue"><span class="nav-icon" data-icon="overdue"></span><span>Прострочені</span><b id="nav-overdue">0</b></button>
         <button class="nav-item" data-nav="done"><span class="nav-icon" data-icon="done"></span><span>Здані</span><b id="nav-done">0</b></button>
       </nav>
-      <div class="subjects">
+      <div class="subjects" id="subjects" hidden>
         <div class="side-heading">ПРЕДМЕТИ</div>
-        <button class="subject" data-subject="Дискретна математика">Дискретна математика <b>0</b></button>
-        <button class="subject" data-subject="Бази даних">Бази даних <b>0</b></button>
-        <button class="subject" data-subject="Операційні системи">Операційні системи <b>0</b></button>
-        <button class="subject" data-subject="Вища математика">Вища математика <b>0</b></button>
-        <button class="subject" data-subject="Основи програмування">Основи програмування <b>0</b></button>
+        <div id="subject-list"></div>
       </div>
     </aside>
 
@@ -158,10 +154,16 @@
       <form id="work-form" novalidate>
         <input type="hidden" id="work-id">
         <div class="field full"><label for="work-name">Назва роботи</label><input id="work-name" placeholder="Введіть назву роботи" aria-describedby="name-error"><small class="field-error" id="name-error"></small></div>
+        <div class="field-grid single">
+          <div class="field"><label for="work-subject">Предмет</label><select id="work-subject" required></select>
+            <input id="work-subject-custom" type="text" maxlength="60" placeholder="Назва нового предмета" autocomplete="off" aria-describedby="subject-error" hidden>
+            <small class="field-error" id="subject-error"></small></div>
+          </div>
         <div class="field-grid">
-          <div class="field"><label for="work-subject">Предмет</label><select id="work-subject" required><option>Дискретна математика</option><option>Бази даних</option><option>Операційні системи</option><option>Вища математика</option><option>Основи програмування</option></select></div>
-          <div class="field"><label for="reminder">Нагадати в Telegram</label><select id="reminder"><option value="">Не нагадувати</option><option value="0">У день дедлайну</option><option value="1">За 1 день</option><option value="2">За 2 дні</option><option value="3">За 3 дні</option><option value="7">За тиждень</option></select></div>
+          <div class="field"><label for="reminder">Нагадати в Telegram</label><select id="reminder"><option value="">Не нагадувати</option><option value="15">За 15 хвилин</option><option value="60">За 1 годину</option><option value="180">За 3 години</option><option value="360">За 6 годин</option><option value="720">За 12 годин</option><option value="1440">За 1 день</option><option value="2880">За 2 дні</option><option value="4320">За 3 дні</option><option value="10080">За тиждень</option></select></div>
+          <div class="field"><label for="reminder-repeat">Повторювати</label><select id="reminder-repeat"><option value="">Не повторювати</option><option value="60">Щогодини</option><option value="120">Кожні 2 години</option><option value="180">Кожні 3 години</option><option value="360">Кожні 6 годин</option><option value="720">Кожні 12 годин</option><option value="1440">Раз на день</option></select></div>
         </div>
+        <p class="helper-text">Нагадування приходять у Telegram-бот до дедлайну (у «тихі години» вночі повтори не надсилаються).</p>
         <div class="field full"><label>Тип</label><div class="segmented" id="type-options"><button type="button" class="chosen" data-type="Лабораторна">Лабораторна</button><button type="button" data-type="Практична">Практична</button><button type="button" data-type="Інше">Інше</button></div></div>
         <div class="field-grid">
           <div class="field"><label for="work-date">Дедлайн</label><input type="date" id="work-date" aria-describedby="date-error"><small class="field-error" id="date-error"></small></div>

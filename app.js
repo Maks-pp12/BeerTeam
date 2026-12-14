@@ -204,6 +204,103 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
 }
 
+/* ---------- Предмети ----------
+   Готові предмети пропонуються лише у формі. У бічній панелі показуємо тільки ті предмети,
+   у яких є хоча б одна робота — тож без робіт панель порожня, а власні предмети
+   з'являються там самі (так само вони потрапляють у «Бали за предметами» в профілі). */
+const PRESET_SUBJECTS = ['Дискретна математика', 'Бази даних', 'Операційні системи', 'Вища математика', 'Основи програмування'];
+const CUSTOM_SUBJECT = '__custom__';
+const MAX_SUBJECT_LENGTH = 60;
+
+const normalizeSubject = value => String(value ?? '').replace(/\s+/g, ' ').trim();
+const subjectKey = value => normalizeSubject(value).toLocaleLowerCase('uk');
+
+// Якщо такий предмет уже є (без урахування регістру й зайвих пробілів), беремо його написання.
+function resolveSubject(raw) {
+  const name = normalizeSubject(raw);
+  if (!name) return '';
+  const known = [...PRESET_SUBJECTS, ...works.map(work => work.subject)].find(item => subjectKey(item) === subjectKey(name));
+  return known ? normalizeSubject(known) : name;
+}
+
+// Готові + власні предмети користувача (без дублів).
+function allSubjects(extra) {
+  const result = [];
+  const seen = new Set();
+  const add = value => {
+    const name = normalizeSubject(value);
+    if (name && !seen.has(subjectKey(name))) { seen.add(subjectKey(name)); result.push(name); }
+  };
+  PRESET_SUBJECTS.forEach(add);
+  works.map(work => work.subject).sort((a, b) => a.localeCompare(b, 'uk')).forEach(add);
+  add(extra);
+  return result;
+}
+
+function fillSubjectSelect(selected) {
+  const select = $('#work-subject');
+  const list = allSubjects(selected);
+  select.innerHTML = list.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')
+    + `<option value="${CUSTOM_SUBJECT}">➕ Інший предмет…</option>`;
+  const wanted = list.find(name => subjectKey(name) === subjectKey(selected)) || PRESET_SUBJECTS[0];
+  select.value = wanted;
+  syncSubjectFields();
+}
+
+function syncSubjectFields() {
+  const custom = $('#work-subject').value === CUSTOM_SUBJECT;
+  $('#work-subject-custom').hidden = !custom;
+  if (!custom) {
+    $('#work-subject-custom').value = '';
+    setFieldError('work-subject-custom', 'subject-error', '');
+  }
+}
+
+function getSelectedSubject() {
+  const select = $('#work-subject');
+  return select.value === CUSTOM_SUBJECT ? resolveSubject($('#work-subject-custom').value) : resolveSubject(select.value);
+}
+
+$('#work-subject').addEventListener('change', () => {
+  syncSubjectFields();
+  if ($('#work-subject').value === CUSTOM_SUBJECT) setTimeout(() => $('#work-subject-custom').focus(), 0);
+});
+$('#work-subject-custom').addEventListener('input', () => setFieldError('work-subject-custom', 'subject-error', ''));
+
+// Бічна панель: лише предмети, що мають роботи.
+function renderSubjectList() {
+  const counts = new Map();
+  works.forEach(work => {
+    const name = normalizeSubject(work.subject);
+    if (name) counts.set(work.subject, (counts.get(work.subject) || 0) + 1);
+  });
+  const names = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'uk'));
+
+  // відкритий предмет зник (останню роботу видалено/змінено) — повертаємось до «Усі роботи»
+  if (currentSubject && !counts.has(currentSubject)) {
+    currentSubject = null;
+    currentNav = 'all';
+    if (!isProfileOpen()) setActiveNav('all');
+  }
+
+  $('#subjects').hidden = names.length === 0;
+  $('#subject-list').innerHTML = names.map(name => `
+    <button class="subject ${currentSubject === name && !isProfileOpen() ? 'active' : ''}" type="button" data-subject="${escapeHtml(name)}">${escapeHtml(name)} <b>${counts.get(name)}</b></button>`).join('');
+}
+
+$('#subject-list').addEventListener('click', event => {
+  const button = event.target.closest('.subject');
+  if (!button) return;
+  setActiveNav(null);
+  button.classList.add('active');
+  showProfile(false);
+  currentNav = 'all';
+  currentSubject = button.dataset.subject;
+  $('#search').value = '';
+  resetChip('all');
+  render();
+});
+
 function isProfileOpen() {
   return !profileView.hidden;
 }
@@ -236,6 +333,7 @@ function updateSubtitle() {
 }
 
 function render() {
+  renderSubjectList(); // до фільтрації: може скинути відкритий предмет, якого вже немає
   const filtered = WorkStats.applyFilters(works, {
     nav: currentNav,
     chip: currentChip,
@@ -288,6 +386,15 @@ function setFieldError(inputId, errorId, message) {
   $(`#${inputId}`).classList.toggle('invalid', Boolean(message));
 }
 
+// Повтор нагадувань має сенс лише тоді, коли обрано, коли нагадати вперше.
+function syncReminderFields() {
+  const enabled = $('#reminder').value !== '';
+  $('#reminder-repeat').disabled = !enabled;
+  if (!enabled) $('#reminder-repeat').value = '';
+}
+
+$('#reminder').addEventListener('change', syncReminderFields);
+
 // Бали можна вносити лише для зданої роботи (статус «Виконано»).
 function syncGradeFields() {
   const done = selectedStatus === STATUS.DONE;
@@ -306,10 +413,12 @@ function openModal(work = null) {
   $('#modal-title').textContent = work ? 'Редагувати роботу' : 'Нова робота';
   $('#work-id').value = work?.id || '';
   $('#work-name').value = work?.name || '';
-  $('#work-subject').value = work?.subject || 'Дискретна математика';
+  fillSubjectSelect(work?.subject || PRESET_SUBJECTS[0]);
   $('#work-date').value = work?.date || DS.getToday();
   $('#work-time').value = work?.time || '23:59';
-  $('#reminder').value = work ? String(work.remind ?? '') : '1';
+  $('#reminder').value = work ? String(work.remind ?? '') : '1440';
+  $('#reminder-repeat').value = work ? String(work.remindEvery ?? '') : '';
+  syncReminderFields();
   $('#score').value = work?.score ?? '';
   $('#max-score').value = work?.maxScore ?? '';
   $('#score-error').textContent = '';
@@ -478,6 +587,19 @@ $('#work-form').addEventListener('submit', async event => {
   setFieldError('work-name', 'name-error', '');
   setFieldError('work-date', 'date-error', '');
 
+  const subject = getSelectedSubject();
+  if (!subject) {
+    setFieldError('work-subject-custom', 'subject-error', 'Вкажіть назву предмета');
+    showToast('Вкажіть назву предмета');
+    $('#work-subject-custom').focus();
+    return;
+  }
+  if (subject.length > MAX_SUBJECT_LENGTH) {
+    setFieldError('work-subject-custom', 'subject-error', `Назва предмета — не довше ${MAX_SUBJECT_LENGTH} символів`);
+    showToast('Назва предмета занадто довга');
+    return;
+  }
+
   const isDone = selectedStatus === STATUS.DONE;
   const gradeError = isDone ? validateGrade($('#score').value, $('#max-score').value) : null;
   $('#score-error').textContent = gradeError?.scoreError || '';
@@ -491,11 +613,12 @@ $('#work-form').addEventListener('submit', async event => {
   const result = WorkBackend.submitTask({
     id: id || undefined,
     name: $('#work-name').value,
-    subject: $('#work-subject').value,
+    subject,
     type: selectedType,
     date: $('#work-date').value,
     time: $('#work-time').value || '23:59',
     remind: $('#reminder').value,
+    remindEvery: $('#reminder-repeat').value,
     status: selectedStatus,
     priority: selectedPriority,
     // для незданої роботи поля балів не змінюємо (збережені бали, якщо були, лишаються)
@@ -846,17 +969,6 @@ $$('.nav-item').forEach(button => button.addEventListener('click', () => {
     resetChip('all');
     render();
   }
-}));
-
-$$('.subject').forEach(button => button.addEventListener('click', () => {
-  setActiveNav(null);
-  button.classList.add('active');
-  showProfile(false);
-  currentNav = 'all';
-  currentSubject = button.dataset.subject;
-  $('#search').value = '';
-  resetChip('all');
-  render();
 }));
 
 /* ---------- Реєстрація, вхід, вихід ---------- */

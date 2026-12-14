@@ -1956,3 +1956,8 @@ h1 {
   font-size: 12px;
   line-height: 1.5
 }
+
+/* власний предмет у формі */
+#work-subject-custom {
+  margin-top: 8px;
+}
