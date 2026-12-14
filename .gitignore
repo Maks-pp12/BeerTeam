@@ -1,0 +1,17 @@
+# ===== секрети: НІКОЛИ не потрапляють у GitHub =====
+.env
+.env.*
+!.env.example
+
+# ===== локальні та службові файли =====
+.venv/
+venv/
+.vscode/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
