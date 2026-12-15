@@ -1,0 +1,171 @@
+/* Іконки: статистика, навігація, профіль */
+.stat-icon-mask {
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain
+}
+
+.grid-icon {
+  -webkit-mask-image: url('../icons-assets/grid.png');
+  mask-image: url('../icons-assets/grid.png')
+}
+
+.check-icon {
+  -webkit-mask-image: url('../icons-assets/check.png');
+  mask-image: url('../icons-assets/check.png')
+}
+
+.stat-icon-mask.purple {
+  background: #5146ed
+}
+
+.stat-icon-mask.green {
+  background: #087b50
+}
+
+.stat-icon-mask.red {
+  background: #d21f3c
+}
+
+.nav-icon img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain
+}
+
+.nav-icon img {
+  display: none
+}
+
+.nav-icon[data-icon] {
+  display: inline-block!important;
+  width: 18px!important;
+  height: 18px!important;
+  flex: 0 0 18px!important;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background: #5F6B82
+}
+
+.nav-icon[data-icon="all"] {
+  -webkit-mask-image: url('../icons-assets/grid.png');
+  mask-image: url('../icons-assets/grid.png')
+}
+
+.nav-icon[data-icon="profile"] {
+  -webkit-mask-image: url('../icons-assets/user.png');
+  mask-image: url('../icons-assets/user.png')
+}
+
+.nav-icon[data-icon="today"] {
+  -webkit-mask-image: url('../icons-assets/calendar.png');
+  mask-image: url('../icons-assets/calendar.png')
+}
+
+.nav-icon[data-icon="week"] {
+  -webkit-mask-image: url('../icons-assets/week.png');
+  mask-image: url('../icons-assets/week.png')
+}
+
+.nav-icon[data-icon="overdue"] {
+  -webkit-mask-image: url('../icons-assets/clock.png');
+  mask-image: url('../icons-assets/clock.png')
+}
+
+.nav-icon[data-icon="done"] {
+  -webkit-mask-image: url('../icons-assets/check.png');
+  mask-image: url('../icons-assets/check.png')
+}
+
+.nav-item.active .nav-icon[data-icon] {
+  background: #fff
+}
+
+.stat-icon {
+  width: 19px;
+  height: 19px;
+  object-fit: contain
+}
+
+.stat-icon.green {
+  filter: none
+}
+
+.stat-icon.red {
+  filter: none
+}
+
+.profile-avatar img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain
+}
+
+.kpi-clock img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain
+}
+
+.profile-kpi h3 img {
+  width: 17px;
+  height: 17px
+}
+
+.nav-icon {
+  display: grid!important;
+  place-items: center
+}
+
+.nav-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.nav-item.active .nav-icon svg {
+  stroke: #fff
+}
+
+.stat-symbol svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.stat-symbol.purple {
+  display: grid
+}
+
+.kpi-clock svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.profile-kpi h3 svg {
+  width: 17px;
+  height: 17px
+}

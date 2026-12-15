@@ -7,7 +7,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/controls-extra.css">
+  <link rel="stylesheet" href="css/icons.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/stats.css">
+  <link rel="stylesheet" href="css/toolbar.css">
+  <link rel="stylesheet" href="css/works-table.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/toast.css">
+  <link rel="stylesheet" href="css/responsive-main.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/responsive-profile.css">
+  <link rel="stylesheet" href="css/overrides.css">
 </head>
 <body>
   <div class="profile-registration" id="boot-screen">
@@ -23,12 +37,8 @@
         <span>ЗдайВчасно</span>
       </div>
       <h2 id="login-title">Вхід</h2>
-      <p class="registration-lead">Введіть Telegram username і PIN, щоб побачити свої дедлайни.</p>
+      <p class="registration-lead">Введіть PIN, щоб побачити свої дедлайни.</p>
       <form id="login-form" novalidate>
-        <div class="registration-field">
-          <label for="login-telegram">Telegram username</label>
-          <input id="login-telegram" type="text" autocomplete="username" placeholder="@username">
-        </div>
         <div class="registration-field">
           <label for="login-pin">PIN</label>
           <input id="login-pin" type="password" autocomplete="current-password" placeholder="Ваш PIN">
@@ -60,17 +70,11 @@
           <input id="profile-last-name" name="lastName" type="text" autocomplete="family-name" placeholder="Введіть прізвище" aria-describedby="last-name-error">
           <small class="field-error" id="last-name-error"></small>
         </div>
-        <div class="registration-field">
-          <label for="profile-telegram">Telegram username <span aria-hidden="true">*</span></label>
-          <input id="profile-telegram" name="telegram" type="text" autocomplete="nickname" placeholder="@username" aria-describedby="telegram-error">
-          <small class="field-error" id="telegram-error"></small>
-          <small class="registration-hint">Потрібен для входу та майбутніх нагадувань у Telegram.</small>
-        </div>
         <div class="registration-field" id="pin-field">
           <label for="profile-pin">PIN <span aria-hidden="true">*</span></label>
           <input id="profile-pin" name="pin" type="password" autocomplete="new-password" placeholder="Мінімум 6 символів" aria-describedby="pin-error">
           <small class="field-error" id="pin-error"></small>
-          <small class="registration-hint">Запам’ятайте PIN: він потрібен для входу з іншого пристрою.</small>
+          <small class="registration-hint">Запам’ятайте PIN: він потрібен для входу.</small>
         </div>
         <small class="field-error" id="register-error"></small>
         <div class="registration-actions">
@@ -102,7 +106,7 @@
     </aside>
 
     <main class="main-content">
-      <div class="demo-banner" id="demo-banner" hidden>Демо-режим: акаунти й роботи зберігаються лише в цьому браузері. Щоб дані були доступні з будь-якого пристрою та працював Telegram-бот, підключіть Supabase у <b>config.js</b> (див. README).</div>
+      <div class="demo-banner" id="demo-banner" hidden>Демо-режим: акаунти й роботи зберігаються лише в цьому браузері. Щоб дані були доступні з будь-якого пристрою, підключіть Supabase у <b>config.js</b> (див. README).</div>
       <header class="topbar">
         <div>
           <h1>Мої роботи</h1>
@@ -159,11 +163,6 @@
             <input id="work-subject-custom" type="text" maxlength="60" placeholder="Назва нового предмета" autocomplete="off" aria-describedby="subject-error" hidden>
             <small class="field-error" id="subject-error"></small></div>
           </div>
-        <div class="field-grid">
-          <div class="field"><label for="reminder">Нагадати в Telegram</label><select id="reminder"><option value="">Не нагадувати</option><option value="15">За 15 хвилин</option><option value="60">За 1 годину</option><option value="180">За 3 години</option><option value="360">За 6 годин</option><option value="720">За 12 годин</option><option value="1440">За 1 день</option><option value="2880">За 2 дні</option><option value="4320">За 3 дні</option><option value="10080">За тиждень</option></select></div>
-          <div class="field"><label for="reminder-repeat">Повторювати</label><select id="reminder-repeat"><option value="">Не повторювати</option><option value="60">Щогодини</option><option value="120">Кожні 2 години</option><option value="180">Кожні 3 години</option><option value="360">Кожні 6 годин</option><option value="720">Кожні 12 годин</option><option value="1440">Раз на день</option></select></div>
-        </div>
-        <p class="helper-text">Нагадування приходять у Telegram-бот до дедлайну (у «тихі години» вночі повтори не надсилаються).</p>
         <div class="field full"><label>Тип</label><div class="segmented" id="type-options"><button type="button" class="chosen" data-type="Лабораторна">Лабораторна</button><button type="button" data-type="Практична">Практична</button><button type="button" data-type="Інше">Інше</button></div></div>
         <div class="field-grid">
           <div class="field"><label for="work-date">Дедлайн</label><input type="date" id="work-date" aria-describedby="date-error"><small class="field-error" id="date-error"></small></div>
@@ -228,7 +227,9 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
-  <script src="backend.js"></script>
-  <script type="module" src="app.js"></script>
+  <script src="js/backend/deadline-sorting.js"></script>
+  <script src="js/backend/work-backend.js"></script>
+  <script src="js/backend/work-stats.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

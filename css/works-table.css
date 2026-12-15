@@ -1,0 +1,211 @@
+/* Таблиця робіт */
+.table-wrap {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left
+}
+
+thead {
+  height: 43px;
+  background: #f6f8fc
+}
+
+th {
+  font-size: 10px;
+  color: #62708c;
+  font-weight: 800
+}
+
+th,
+td {
+  padding: 0 12px
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 21px
+}
+
+tbody tr {
+  height: 79px;
+  border-top: 1px solid #e3e8f2
+}
+
+tbody tr:hover {
+  background: #fcfcff
+}
+
+td {
+  font-size: 13px;
+  color: var(--muted)
+}
+
+.check-col {
+  width: 104px
+}
+
+.submit-work-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #14765333;
+  border-radius: 8px;
+  background: #e2f4ec;
+  color: #08784d;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, color .15s
+}
+
+.submit-work-btn:hover {
+  background: #08784d;
+  color: #fff
+}
+
+.submit-work-btn.is-done {
+  background: #f1f4fa;
+  border-color: var(--line);
+  color: var(--muted)
+}
+
+.submit-work-btn.is-done:hover {
+  background: #fde9ed;
+  border-color: #fde9ed;
+  color: #c5223d
+}
+
+.work-title {
+  font-weight: 650;
+  color: var(--ink);
+  font-size: 14px;
+  margin-bottom: 7px
+}
+
+.work-subtitle {
+  font-size: 12px;
+  color: var(--muted)
+}
+
+.completed .work-title,
+.completed .work-subtitle {
+  color: #74819b
+}
+
+.completed .work-title {
+  text-decoration: line-through;
+  text-decoration-color: #b6bfd0
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  white-space: nowrap
+}
+
+.status-late {
+  background: #fde9ed;
+  color: #c5223d
+}
+
+.status-soon {
+  background: #fff2d5;
+  color: #9c5a00
+}
+
+.status-future {
+  background: #eeeefe;
+  color: #5146ed
+}
+
+.status-done {
+  background: #e2f4ec;
+  color: #08784d
+}
+
+.priority {
+  white-space: nowrap
+}
+
+.grade-btn {
+  border: 0;
+  background: #eeeefe;
+  color: #5146ed;
+  border-radius: 8px;
+  padding: 7px 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: 12px
+}
+
+.edit-btn {
+  border: 0;
+  background: transparent;
+  color: #71809a;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 5px
+}
+
+.edit-btn:hover {
+  color: var(--purple)
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px
+}
+
+.row-actions button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 8px
+}
+
+.delete-btn {
+  border: 0;
+  background: transparent;
+  color: #a44c5a;
+  cursor: pointer
+}
+
+.delete-btn:hover {
+  background: #fde9ed;
+  color: #c5223d
+}
+
+.delete-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted)
+}
+
+.mobile-note {
+  display: none;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 10px
+}

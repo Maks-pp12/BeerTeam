@@ -1,0 +1,89 @@
+/* Пізніші уточнення, демо-плашка, поле власного предмета */
+#work-date {
+  position: relative;
+}
+
+#work-date::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+.field-grid.single {
+  grid-template-columns: 1fr
+}
+
+.field input.invalid {
+  border-color: var(--red)
+}
+
+.profile-icon-mask.user-icon {
+  -webkit-mask-image: url("../icons-assets/user.png");
+  mask-image: url("../icons-assets/user.png")
+}
+
+.subject.active {
+  background: var(--purple-light);
+  color: var(--purple)
+}
+
+.grade-btn:hover {
+  background: #e0e0fc
+}
+
+.auth-switch {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px
+}
+
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--purple);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer
+}
+
+.link-btn:hover {
+  text-decoration: underline
+}
+
+.registration-field input[readonly] {
+  background: #f6f8fc;
+  color: var(--muted)
+}
+
+.profile-logout-btn {
+  margin-left: 8px;
+  color: var(--red)
+}
+
+.submit-work-btn:disabled,
+.submit-work-btn:disabled:hover {
+  background: #f1f4fa;
+  border-color: var(--line);
+  color: #a0a9bb;
+  cursor: not-allowed
+}
+
+.demo-banner {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #f3d9a4;
+  border-radius: 10px;
+  background: #fff7e6;
+  color: #8a5a00;
+  font-size: 12px;
+  line-height: 1.5
+}
+
+/* власний предмет у формі */
+#work-subject-custom {
+  margin-top: 8px;
+}

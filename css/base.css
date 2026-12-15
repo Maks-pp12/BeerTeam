@@ -1,0 +1,54 @@
+/* Скидання стилів, маски іконок, [hidden] */
+* {
+  box-sizing: border-box
+}
+
+.profile-icon-mask {
+  display: inline-block;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  background: #5146ed;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain
+}
+
+.profile-icon-mask.grid-icon {
+  -webkit-mask-image: url("../icons-assets/grid.png");
+  mask-image: url("../icons-assets/grid.png")
+}
+
+.profile-icon-mask.check-icon {
+  -webkit-mask-image: url("../icons-assets/check.png");
+  mask-image: url("../icons-assets/check.png")
+}
+
+.profile-icon-mask.clock-icon {
+  -webkit-mask-image: url("../icons-assets/clock.png");
+  mask-image: url("../icons-assets/clock.png");
+  background: #647392
+}
+
+.profile-avatar .profile-icon-mask {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+  background: #5146ed
+}
+
+.profile-avatar .user-icon {
+  -webkit-mask-image: url("../icons-assets/user.png");
+  mask-image: url("../icons-assets/user.png")
+}
+
+.profile-kpi h3 .profile-icon-mask {
+  margin-left: auto
+}
+
+[hidden] {
+  display: none!important
+}

@@ -1,0 +1,63 @@
+/* Картки статистики */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4,
+  minmax(0,
+  1fr));
+  gap: 15px;
+  margin-bottom: 19px
+}
+
+.stat-card {
+  height: 106px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 18px 19px;
+  box-shadow: 0 2px 7px #1d294108
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #5f6e8a;
+  font-size: 13px;
+  font-weight: 700
+}
+
+.stat-symbol {
+  font-size: 19px
+}
+
+.purple {
+  color: var(--purple)
+}
+
+.green {
+  color: #087b50
+}
+
+.red {
+  color: #d21f3c
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 39px;
+  line-height: 1.1;
+  margin-top: 7px;
+  letter-spacing: -1.5px
+}
+
+.purple-text {
+  color: var(--purple)
+}
+
+.green-text {
+  color: var(--green)
+}
+
+.red-text {
+  color: var(--red)
+}

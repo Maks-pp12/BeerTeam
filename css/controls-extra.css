@@ -1,0 +1,37 @@
+/* Кнопка профілю, «назад до робіт», поле дати */
+.profile-edit-btn {
+  height: 36px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--purple);
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer
+}
+
+.subject-grades-footer {
+  margin: 10px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #647392
+}
+
+.primary-btn.back-to-works {
+  background: #FFFFFF;
+  color: #5146ed;
+  border: 1px solid #dce3f0
+}
+
+.primary-btn.back-to-works:hover {
+  background: #FFFFFF
+}
+
+#work-date {
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23647392' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5.5' width='17' height='15' rx='2'/%3E%3Cpath d='M7.5 3v5M16.5 3v5M3.5 10h17'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center
+}

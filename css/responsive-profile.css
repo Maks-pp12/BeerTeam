@@ -1,0 +1,150 @@
+/* Адаптивність: профіль, вхід, модальні вікна */
+@media(max-width: 820px) {
+  .profile-kpis {
+    grid-template-columns: 1fr
+  }
+
+  .profile-kpi {
+    height: auto;
+    min-height: 128px
+  }
+
+  .profile-table {
+    min-width: 720px
+  }
+
+  .profile-card-heading {
+    height: auto;
+    min-height: 58px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px
+  }
+
+  .subject-grade-grid {
+    grid-template-columns: 1fr
+  }
+}
+
+@media(max-width: 480px) {
+  .profile-registration {
+    align-items: start;
+    padding: 12px
+  }
+
+  .registration-card {
+    width: 100%;
+    margin-top: 12px;
+    padding: 24px 18px
+  }
+
+  .registration-card h2 {
+    font-size: 22px
+  }
+
+  .registration-brand {
+    justify-content: center
+  }
+
+  .profile-summary {
+    height: auto;
+    min-height: 82px;
+    align-items: flex-start;
+    flex-wrap: wrap
+  }
+
+  .profile-person {
+    min-width: 0
+  }
+
+  .profile-edit-btn {
+    height: 32px
+  }
+
+  .profile-metrics {
+    width: 100%;
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 10px;
+    gap: 10px
+  }
+
+  .profile-metrics div {
+    padding-left: 0
+  }
+
+  .main-content {
+  padding: 19px 12px
+}
+
+h1 {
+  font-size: 27px
+}
+
+.top-actions {
+  gap: 8px
+}
+
+.primary-btn {
+  padding: 0 13px;
+  font-size: 12px
+}
+
+.search-box {
+  width: auto
+}
+
+.stats-grid {
+  gap: 8px
+}
+
+.stat-card {
+  height: 94px;
+  padding: 14px
+}
+
+.stat-card strong {
+  font-size: 33px
+}
+
+.filters {
+  gap: 6px
+}
+
+.filter-chip {
+  padding: 0 10px
+}
+
+.field-grid {
+  grid-template-columns: 1fr;
+  gap: 12px
+}
+
+.modal form {
+  padding: 16px 18px 0
+}
+
+.modal-header {
+  padding: 0 18px
+}
+
+.modal-footer {
+  margin-left: -18px;
+  margin-right: -18px;
+  padding-left: 18px;
+  padding-right: 18px
+}
+
+.modal-header h2 {
+  font-size: 17px
+}
+
+.modal-backdrop {
+  padding: 10px
+}
+
+.modal {
+  max-height: calc(100vh - 20px)
+}
+
+}

@@ -1,0 +1,60 @@
+/* Пошук і кнопки */
+.search-box {
+  height: 45px;
+  width: 315px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 10px
+}
+
+.search-box svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8
+}
+
+.search-box input {
+  border: 0;
+  outline: 0;
+  width: 100%;
+  font: inherit;
+  color: var(--ink)
+}
+
+.search-box input::placeholder {
+  color: var(--muted)
+}
+
+button,
+select {
+  font-family: inherit
+}
+
+.primary-btn {
+  height: 45px;
+  padding: 0 21px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--purple);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s,
+  transform .15s
+}
+
+.primary-btn:hover {
+  background: #4035d9
+}
+
+.primary-btn:active {
+  transform: translateY(1px)
+}

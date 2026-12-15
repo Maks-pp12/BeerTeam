@@ -1,0 +1,170 @@
+/* Змінні, сторінка, бічна панель, шапка */
+:root {
+  --purple: #5146ed;
+  --purple-light: #efefff;
+  --ink: #1d2941;
+  --muted: #647392;
+  --line: #dce3f0;
+  --bg: #f5f7fc;
+  --green: #147653;
+  --red: #bd263e
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: Inter,
+  Arial,
+  sans-serif;
+  color: var(--ink);
+  font-size: 14px
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex
+}
+
+.sidebar {
+  width: 258px;
+  background: #fff;
+  border-right: 1px solid var(--line);
+  padding: 28px 15px 20px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 800;
+  margin: 2px 10px 28px
+}
+
+.brand>span:last-child>span {
+  color: var(--purple)
+}
+
+.brand-mark {
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  background: var(--purple);
+  display: grid;
+  place-items: center
+}
+
+.brand-mark svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.main-nav {
+  display: grid;
+  gap: 4px
+}
+
+.nav-item,
+.subject {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  height: 45px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer
+}
+
+.nav-item b,
+.subject b {
+  margin-left: auto;
+  font-weight: 500
+}
+
+.nav-item.active {
+  background: var(--purple);
+  color: #fff
+}
+
+.nav-icon {
+  width: 14px;
+  font-size: 18px;
+  text-align: center
+}
+
+.subjects {
+  margin-top: 30px
+}
+
+.side-heading {
+  font-size: 11px;
+  font-weight: 800;
+  color: #63718d;
+  margin: 0 13px 13px
+}
+
+.subject {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px
+}
+
+.subject:hover,
+.nav-item:not(.active):hover {
+  background: #f2f3ff
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  color: #a0a9bb;
+  font-size: 11px;
+  padding: 20px 12px 0
+}
+
+.main-content {
+  min-width: 0;
+  flex: 1;
+  padding: 31px 35px 40px
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 19px
+}
+
+h1 {
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 0 0 6px;
+  font-weight: 700
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px
+}
